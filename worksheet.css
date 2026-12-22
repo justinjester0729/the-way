@@ -1,0 +1,54 @@
+/* Fill-in worksheets for The Way. Shared by every worksheet page. */
+.ws{margin:22px 0}
+.ws h2{margin:26px 0 4px!important}
+.ws .wsin{margin:0 0 12px}
+.wsbar{background:#fff;border:1.5px solid var(--area);border-radius:8px;padding:16px;margin:18px 0}
+.wsbar p{margin:0 0 12px!important;font-size:16px!important;line-height:1.45!important}
+.wsbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wsb{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:4px;border:1.5px solid var(--area);background:#fff;color:var(--area)!important;font:700 15px/1.2 "Hanken Grotesk",sans-serif;text-decoration:none!important;cursor:pointer}
+.wsb.go{background:var(--area);color:#fff!important}
+.wsb.txt{border-color:transparent;background:none;text-decoration:underline!important;padding:0 6px;font-weight:600}
+.wsb:focus-visible,.wsf:focus-visible,.wspick input:focus-visible+span{outline:3px solid #E7A43C;outline-offset:2px}
+.wsq{background:#fff;border:1px solid #D9D1C0;border-radius:8px;padding:14px 16px 16px;margin:0 0 12px}
+.wsq label,.wsq .wsl{display:block;font:500 16.5px/1.45 "Hanken Grotesk",sans-serif;color:#15211F;margin:0 0 9px}
+.wsq label b,.wsq .wsl b{display:block;font-weight:800;font-size:18px;margin:0 0 2px}
+.wsq .wsn{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--area);color:#fff;font:800 14px/1 "Hanken Grotesk",sans-serif;align-items:center;justify-content:center;margin-right:8px;vertical-align:2px}
+.wsf{display:block;box-sizing:border-box;width:100%;min-height:84px;padding:11px 12px;border:1.5px solid #7D8A88;border-radius:6px;background:#FCFAF5;color:#15211F;font:400 17px/1.5 "Hanken Grotesk",sans-serif;resize:vertical;overflow:hidden}
+input.wsf{min-height:48px}
+.wsf::placeholder{color:#66706E;opacity:1}
+.ws2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ws2 label{font-weight:700;font-size:15px;color:var(--area);margin:0 0 5px}
+.wspick{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0;padding:0}
+.wspick label{margin:0;position:relative}
+.wspick input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.wspick span{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:6px 15px;border:1.5px solid var(--area);border-radius:999px;color:var(--area);font-weight:700;font-size:15px}
+.wspick input:checked+span{background:var(--area);color:#fff}
+.wspick input:checked+span::before{content:"\2713";margin-right:7px}
+.wsmsg{min-height:22px;margin:10px 0 0!important;font-size:15px!important;font-weight:600}
+.wsdone{border-left:5px solid var(--area)}
+.wsdone h2{margin-top:0!important}
+.wsdone .addwk{margin:14px 0 0}.wsdone .addbtn{margin-left:0}
+.wsout{display:none}
+@media(max-width:560px){.ws2{grid-template-columns:1fr}.wsbtns .wsb:not(.txt){width:100%}}
+@media print{
+html,body{background:#fff!important}
+.wsbar,.wsbtns,.wsmsg,.wsnp,.xl,.rhdr .meta,.rhdr .kick{display:none!important}
+.ws{margin:8pt 0}
+.ws h2{margin:10pt 0 4pt!important}
+.wsq{border:1px solid #BFC5C4!important;padding:7pt 9pt!important;margin:0 0 7pt!important;break-inside:avoid}
+.wsq label,.wsq .wsl{font-size:10.5pt!important;line-height:1.35!important;margin:0 0 4pt!important}
+.wsq label b,.wsq .wsl b{font-size:11.5pt!important}
+.wsf{display:none!important}
+.wsout{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:400 11pt/1.45 "Hanken Grotesk",sans-serif;color:#15211F}
+.wsout i{display:block;height:20pt;border-bottom:.75pt solid #8E9896}
+.ws2{grid-template-columns:1fr 1fr!important}
+.wspick{gap:4pt 14pt}
+.wspick input{display:none}
+.wspick span{border:0!important;padding:0!important;min-height:0!important;background:none!important;color:#15211F!important;font-size:10.5pt!important}
+.wspick span::before{content:"\2610"!important;margin-right:5pt!important;font-size:13pt}
+.wspick input:checked+span::before{content:"\2611"!important}
+main p{font-size:10.5pt!important;line-height:1.4!important;margin:0 0 7pt!important}
+main .box,main .glance,main .read{margin:6pt 0!important;padding:7pt 10pt!important}
+.wshalf{display:grid;grid-template-columns:1fr 1fr;gap:7pt}
+.wsdone{border:1px solid #BFC5C4!important}
+}
