@@ -264,7 +264,38 @@ a.tool .t{color:var(--sub,var(--area))}
 .azsearch{width:100%;font:16px 'Plus Jakarta Sans',sans-serif;padding:12px 14px;border:1px solid #CFC7B6;border-radius:12px;margin:16px 0 8px;background:#fff;color:#16233F}
 .azl{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}.azl a{min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;border:1px solid #E6DFD0;text-decoration:none;font-weight:700;color:#16233F}
 .azg h2{font-family:'Cormorant Garamond',serif;font-size:28px;margin:18px 0 6px;color:#16233F}.azg ul{list-style:none;padding:0;margin:0}.azg li a{display:block;background:#fff;border:1px solid #E6DFD0;border-radius:12px;padding:10px 14px;margin:0 0 8px;text-decoration:none}.azg li b{display:block;color:#16233F;font-size:16px}.azg li span{font-size:13px;font-weight:700;color:var(--c)}
-</style></head><body><header class="rhdr"><a class="back" href="my-way.html">&#8249;&nbsp; The Way</a><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="44" height="44" role="img" aria-label="The Way mark" xmlns:c2pa="http://c2pa.org/manifest"><title>The Way mark</title>
+.savebtn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:#fff;border:1.5px solid var(--area,#16233F);color:var(--area,#16233F);border-radius:999px;padding:9px 16px;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;min-height:44px}.savebtn[aria-pressed=true]{background:var(--area,#16233F);color:#fff}
+@media(min-width:760px){
+body.lay-wide main{max-width:980px;padding:8px 32px 56px}
+body.lay-read main{max-width:780px;padding:8px 32px 56px}
+body.lay-read main p,body.lay-read main li{font-size:18px;line-height:1.65}
+.catbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:stretch}
+.catbox>*{grid-column:1/-1}.catbox>.tool{grid-column:auto;margin:0!important;height:100%}
+.books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.books .bk{margin:0}
+.rlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.rlist .rc{margin:0}.rlist .rgrid{grid-template-columns:1fr}
+.mcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mcards .mcard{margin:0}
+.week{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.lay-wide .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);column-gap:32px}
+body.lay-wide .hero>*{grid-column:1}body.lay-wide .hero>.hill{grid-column:2;grid-row:1/span 9;align-self:end;width:100%}
+body.lay-wide .hero>.savebtn{justify-self:start}
+body.lay-wide .hwl{max-width:none!important;padding-left:max(32px,calc((100vw - 980px)/2 + 32px))!important}
+body.lay-wide main>p.serif{max-width:820px}
+body.lay-wide .hero,body.lay-wide .rhdr{padding-left:max(32px,calc((100vw - 980px)/2 + 32px));padding-right:max(32px,calc((100vw - 980px)/2 + 32px))}
+body.lay-read .rhdr{padding-left:max(32px,calc((100vw - 780px)/2 + 32px));padding-right:max(32px,calc((100vw - 780px)/2 + 32px))}
+}
+@media(min-width:1100px){
+body.lay-wide main{max-width:1180px}
+body.lay-wide .hero,body.lay-wide .rhdr{padding-left:max(40px,calc((100vw - 1180px)/2 + 32px));padding-right:max(40px,calc((100vw - 1180px)/2 + 32px))}
+body.lay-wide .hwl{padding-left:max(40px,calc((100vw - 1180px)/2 + 32px))!important}
+#begin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+#begin>*{margin:0!important;min-width:0}#begin>h2{grid-column:1/-1}#begin>#this-month>.month{margin:0;height:100%}
+.books{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rlist{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mcards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.week{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ar5{grid-template-columns:repeat(5,minmax(0,1fr))!important}.ar5 a:last-child{grid-column:auto!important}
+}
+</style></head><body class="lay-wide" data-lay="1"><header class="rhdr"><a class="back" href="my-way.html">&#8249;&nbsp; The Way</a><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="44" height="44" role="img" aria-label="The Way mark" xmlns:c2pa="http://c2pa.org/manifest"><title>The Way mark</title>
 <defs><clipPath id="cb"><circle cx="100" cy="100" r="91"/></clipPath></defs>
 <circle cx="100" cy="100" r="95.3" fill="none" stroke="#F6F3EC" stroke-width="9.3"/>
 <g clip-path="url(#cb)" stroke-linecap="round" stroke-linejoin="round">
