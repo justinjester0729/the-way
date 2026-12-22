@@ -29,7 +29,22 @@ input.wsf{min-height:48px}
 .wsdone h2{margin-top:0!important}
 .wsdone .addwk{margin:14px 0 0}.wsdone .addbtn{margin-left:0}
 .wsout{display:none}
-@media(max-width:560px){.ws2{grid-template-columns:1fr}.wsbtns .wsb:not(.txt){width:100%}}
+/* Money rows: a label and side-by-side amounts */
+.wsm{background:#fff;border:1px solid #D9D1C0;border-radius:8px;padding:4px 16px 12px;margin:0 0 12px}
+.wsm h3{font:800 18px/1.3 "Hanken Grotesk",sans-serif!important;margin:14px 0 2px!important;color:#15211F}
+.wsr{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--c,2),minmax(0,132px));gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #EAE4D6}
+.wsr:last-of-type{border-bottom:0}
+.wsr .wsrl{font:500 16px/1.35 "Hanken Grotesk",sans-serif;color:#15211F}
+.wsr .wsf{padding:8px 10px;min-height:46px}
+.wsr.tot{border-top:2px solid var(--area);border-bottom:0}.wsr.tot .wsrl{font-weight:800}
+.wsr.hd{padding:8px 0 0;border:0}.wsr.hd span{font:700 14px/1.2 "Hanken Grotesk",sans-serif;color:var(--area)}
+.wsr output,.wscalc{font:800 18px/1.3 "Hanken Grotesk",sans-serif;color:#15211F;min-height:24px;display:block;padding:0 10px}
+.wsr output.neg,.wscalc.neg{color:#A3281C}
+.wsnote{font-weight:600;font-size:16px!important;margin:6px 0 0!important;min-height:0}
+.ws2 .wscalc{padding:11px 0}.ws2.n{align-items:end}
+.ws2 .wscalc:empty::before{content:"Fills in for you";font-weight:500;font-size:15px;color:#66706E}
+@media(max-width:560px){.wsr{grid-template-columns:repeat(var(--c,2),minmax(0,1fr))}.wsr .wsrl{grid-column:1/-1}.wsr.hd{display:none}.wsr output:empty::before{content:attr(data-short);font-weight:500;font-size:15px;color:#66706E}
+.ws2:not(.n){grid-template-columns:1fr}.wsbtns .wsb:not(.txt){width:100%}}
 @media print{
 html,body{background:#fff!important}
 .wsbar,.wsbtns,.wsmsg,.wsnp,.xl,.rhdr .meta,.rhdr .kick{display:none!important}
@@ -49,6 +64,10 @@ html,body{background:#fff!important}
 .wspick input:checked+span::before{content:"\2611"!important}
 main p{font-size:10.5pt!important;line-height:1.4!important;margin:0 0 7pt!important}
 main .box,main .glance,main .read{margin:6pt 0!important;padding:7pt 10pt!important}
+.wsm{border:1px solid #BFC5C4!important;padding:3pt 9pt 7pt!important;margin:0 0 7pt!important}
+.wsr{grid-template-columns:minmax(0,1fr) repeat(var(--c,2),88pt)!important;padding:2pt 0!important;gap:9pt!important;break-inside:avoid}.wsr .wsrl{grid-column:auto!important;font-size:10pt!important}.wsr.hd{display:grid!important}.wsr.hd span{font-size:9pt!important}
+.wsr .wsout{font-size:10.5pt}.wsr .wsout i{height:13pt}.wsr output{font-size:11pt!important;min-height:13pt!important;border-bottom:.75pt solid #8E9896;padding:0}.wsr output:empty::before{content:''!important}.ws2 .wscalc:empty::before{content:''!important}.ws2 .wscalc{border-bottom:.75pt solid #8E9896;min-height:20pt;padding:0}
+.pghero,.wbdl,.found{display:none!important}
 .wshalf{display:grid;grid-template-columns:1fr 1fr;gap:7pt}
 .wsdone{border:1px solid #BFC5C4!important}
 }
