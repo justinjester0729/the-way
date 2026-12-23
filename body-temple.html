@@ -393,7 +393,7 @@ $(".add").onclick=function(){var d=$(".days");d.hidden=!d.hidden;this.setAttribu
 var o=$(".other");if(A.length<2)o.hidden=true;o.onclick=function(){k=(k+1)%A.length;show()};
 D.forEach(function(day){var b=document.createElement("button");b.type="button";b.textContent=day.slice(0,3);b.setAttribute("aria-label",day);
 b.onclick=function(){var x=A[k],d=TW.load(),v=P+": "+x.n+(x.m?" ("+x.m+" min)":"");d.week=d.week||{};var w=d.week[day]=d.week[day]||{};w.t=Array.isArray(w.t)?w.t:[];if(w.t.indexOf(v)<0)w.t.push(v);if(d.opt)d.opt.family=1;TW.save(d);
-$(".days").hidden=true;$(".add").setAttribute("aria-expanded","false");var s=$(".said");s.textContent="Added to "+day+". ";var a=document.createElement("a");a.href=R+"my-way.html#plan";a.textContent="See my week";s.appendChild(a)};
+$(".days").hidden=true;$(".add").setAttribute("aria-expanded","false");var s=$(".said");s.textContent="Added to "+day+". ";var a=document.createElement("a");a.href=R+"my-way.html#meals";a.textContent="See my week";s.appendChild(a)};
 $(".days").appendChild(b)});show()})();</script><!--share--><script src="share.js" defer></script><!--/share--><!--dwide--><style id="dwcss">@media(min-width:1100px){
 main.t2,body>section.more,body>p.foot{max-width:1180px!important}
 main.t2 .t2c{grid-template-columns:1fr 1fr!important;gap:20px!important}
