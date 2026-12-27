@@ -513,9 +513,9 @@ drawShop(d);
 // workouts
 var used={};DAYS.forEach(function(day){var v=(d.week[day]||{}).m;if(!v)return;var k=mvKind(v);(used[k]=used[k]||[]).push(day.slice(0,3)+(k==="plan"||k==="other"?": "+v:""))});
 var INFO={plan:['Your plan from Create My Workout','Every exercise with sets, reps, how-to pictures and videos, plus a place to log your weights.','workout-builder.html','Open my workout plan'],
-Walk:['Walk','20 to 30 minutes at a pace where you can still talk. A good time to pray or call a friend.','run-or-walk-your-first-5k.html','Walking and running plan'],
-"Walk-run":['Walk-run','Walk 5 minutes to warm up. Then jog easy for 1 minute and walk for 2, eight times. Walk 5 minutes to cool down.','run-or-walk-your-first-5k.html','Walk-run plan'],
-Run:['Run','Walk 5 minutes, run 20 to 30 minutes at an easy, talking pace, then walk 5 minutes to cool down.','run-or-walk-your-first-5k.html','Running plan'],
+Walk:['Walk','20 to 30 minutes at a pace where you can still talk. A good time to pray or call a friend.','workout-builder.html','Create my workout'],
+"Walk-run":['Walk-run','Walk 5 minutes to warm up. Then jog easy for 1 minute and walk for 2, eight times. Walk 5 minutes to cool down.','workout-builder.html','Create my workout'],
+Run:['Run','Walk 5 minutes, run 20 to 30 minutes at an easy, talking pace, then walk 5 minutes to cool down.','workout-builder.html','Create my workout'],
 Bike:['Bike','20 to 30 minutes of steady riding, easy enough to talk. Add a few faster minutes as you get stronger.','workout-builder.html','Build a cardio plan'],
 "Home workout":['Home workout','No equipment needed: squats, push-ups, lunges, rows and planks. Pick a 20 or 30 minute plan.','six-weeks-of-movement-at-home.html','Home workouts'],
 "Gym workout":['Gym workout','A simple strength plan with machines and dumbbells. Create My Workout builds the day for you.','your-first-time-at-the-gym.html','Gym workouts'],
