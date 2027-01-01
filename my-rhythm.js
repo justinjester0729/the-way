@@ -594,8 +594,8 @@ if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to delete";return}
 d.my=myList(d).filter(function(x){return x.id!==id});[d.week].concat(Object.keys(obj(d.weeks)).map(function(k){return d.weeks[k].week})).forEach(function(W){DAYS.forEach(function(x){var w=obj(W)[x];if(w)["b","l","d"].forEach(function(f){if(code(w[f])===id)w[f]=r.t});if(w&&w.sn)w.sn=list(w.sn).map(function(v){return code(v)===id?r.t:v})})});var P=phs();delete P[id];try{localStorage.setItem(PK,JSON.stringify(P))}catch(x){}if(myEd===id)fill(null);S(d);msg.textContent=r.t+" was deleted. Days that used it still show its name."});
 fill(null)})();
 
-/* ---------- Import a week, and Copy for Claude ---------- */
-// The file format is plain JSON: {"format": "my-rhythm-week", "version": 1, "weekOf": "2027-01-11", "days": {...}}.
+/* ---------- A whole week, as a file ---------- */
+// People can save a week and open it on another device. The file format is plain JSON: {"format": "my-rhythm-week", "version": 1, "weekOf": "2027-01-11", "days": {...}}.
 // Everything imported is plain text. It is cleaned here and escaped wherever it is shown or printed.
 // Nothing is saved until the whole week has been checked, and one edit() saves it all, so Undo puts it all back.
 var IMAX = 500 * 1024, SECT = RX.s.map(function (x) { return x[0]; }), RDN = {church: "", foundations: "f", rooted: "r", outward: "o"};
@@ -614,17 +614,17 @@ function readJson(text) { // plain JSON, a code block, or JSON with other words 
   return {v: ours[0] || good[0] || null, more: ours.length > 1 && JSON.stringify(ours[0]) !== JSON.stringify(ours[1])};
 }
 function readWeek(text) {
-  if (!String(text).trim()) throw new Oops("Paste your week in the box first, or open a file.");
-  if (bytes(text) > IMAX) throw new Oops("That is too big to be one week. The limit is 500 KB. Ask Claude for just one week, then try again.");
+  if (!String(text).trim()) throw new Oops("Choose a week file first.");
+  if (bytes(text) > IMAX) throw new Oops("That is too big to be one week. The limit is 500 KB. Try a smaller file.");
   var r = readJson(text), v = r.v, notes = [];
   function note(x) { if (notes.indexOf(x) < 0) notes.push(x); }
-  if (!v) throw new Oops("We couldn\u2019t read that as a week. Part of it may be missing. Ask Claude to send the whole week again, then copy all of it. Nothing was changed.");
-  if (v.format !== "my-rhythm-week") throw new Oops("This isn\u2019t a My Rhythm week. Ask Claude to use the \u201cmy-rhythm-week\u201d format. Nothing was changed.");
-  if (String(v.version) !== "1") throw new Oops("This week uses a different version of the format. Ask Claude for version 1. Nothing was changed.");
+  if (!v) throw new Oops("We couldn\u2019t read that as a week. Part of it may be missing. Save the week again, then open the new file. Nothing was changed.");
+  if (v.format !== "my-rhythm-week") throw new Oops("This isn\u2019t a My Rhythm week. Nothing was changed.");
+  if (String(v.version) !== "1") throw new Oops("This week file is a different version, so we can\u2019t open it. Nothing was changed.");
   var x = typeof v.weekOf === "string" && /^\d{4}-\d\d-\d\d$/.test(v.weekOf) ? parse(v.weekOf) : null;
-  if (!x || iso(x) !== v.weekOf) throw new Oops("The week needs a start date, like 2027-01-11. Ask Claude to add \u201cweekOf\u201d and try again. Nothing was changed.");
+  if (!x || iso(x) !== v.weekOf) throw new Oops("This week file is missing its start date. Nothing was changed.");
   if (Math.abs(x - T) > 740 * 864e5) throw new Oops("That week is " + fmt(x, {month: "long", day: "numeric", year: "numeric"}) + ". Check the year and try again. Nothing was changed.");
-  if (!isObj(v.days)) throw new Oops("There are no days in this week. Ask Claude to add \u201cdays\u201d and try again. Nothing was changed.");
+  if (!isObj(v.days)) throw new Oops("There are no days in this week file. Nothing was changed.");
   var P = {to: iso(monOf(x)), days: {}, recipes: [], shopping: null, notes: notes};
   if (r.more) note("There was more than one week here. This is the first one.");
   if (P.to !== v.weekOf) note("The date wasn\u2019t a Monday, so we used the Monday of that week.");
@@ -821,19 +821,12 @@ function applyWeek(d, P, o) {
 var imp = null;
 function showDlg(t, sub, html) { dlg = null; $("mrDlgT").innerHTML = esc(t) + (sub ? "<small>" + esc(sub) + "</small>" : ""); $("mrDlgB").innerHTML = html; var x = $("mrDlg"); if (!x.open) { if (x.showModal) x.showModal(); else x.setAttribute("open", ""); } x.scrollTop = 0; closeName(t === "Check your week" ? "Cancel" : "Close"); $("mrToast").classList.remove("on"); }
 function closeName(t) { $("mrDlg").querySelector(".dh [data-a=close]").textContent = t; }
-function importDlg(text, msg) {
-  imp = {text: text || ""};
-  showDlg("Import a week", "", '<p>Plan your week with Claude, then paste it here. You will see everything before it goes on your week.</p><form data-form="imp"><label class="f">Paste your week<textarea name="v" id="mrImpT" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="mrImpE"></textarea></label><p class="mrerr" id="mrImpE" role="alert"></p><p class="note" id="mrImpS" role="status"></p>' +
-    '<div class="mrbt"><button type="submit" class="btn">Preview</button><button type="button" class="btn o" data-a="impfile">Open a file</button></div><input type="file" id="mrImpF" accept=".json,.txt,application/json,text/plain" aria-label="Open a .json or .txt file" tabindex="-1" hidden></form>' +
-    '<p class="note">Everything stays on this device. Nothing is uploaded. <a href="how-it-works.html#ask-claude">How to ask Claude for a week &#8250;</a></p>');
-  $("mrImpT").value = imp.text; if (msg) $("mrImpE").textContent = msg; $("mrImpT").focus({preventScroll: true});
-}
 function importFile(f) {
   if (!f) return; var e = $("mrImpE"), s = $("mrImpS"); e.textContent = s.textContent = ""; $("mrImpF").value = "";
   if (!/\.(json|txt)$/i.test(f.name)) { e.textContent = "Choose a file that ends in .json or .txt."; return; }
-  if (f.size > IMAX) { e.textContent = "That file is too big to be one week. The limit is 500 KB. Nothing was changed."; return; }
-  var r = new FileReader(); r.onerror = function () { e.textContent = "We couldn\u2019t open that file. Try again, or paste your week instead."; };
-  r.onload = function () { if (!$("mrImpT")) return; $("mrImpT").value = String(r.result); s.textContent = "Opened " + f.name + ". Tap Preview to check it."; $("mrDlgB").querySelector("[type=submit]").focus(); }; r.readAsText(f);
+  if (f.size > IMAX) { e.textContent = "That file is too big. The limit is 500 KB. Nothing was changed."; return; }
+  var r = new FileReader(); r.onerror = function () { e.textContent = "We couldn\u2019t open that file. Try again, or paste the words instead."; };
+  r.onload = function () { if (!$("mrImpT")) return; $("mrImpT").value = String(r.result); s.textContent = "Opened " + f.name + ". Tap Next to check it."; $("mrDlgB").querySelector("[type=submit]").focus(); }; r.readAsText(f);
 }
 function tryWeek() { return applyWeek(JSON.parse(JSON.stringify(imp.d)), imp.P, imp); }
 function importPreview(text) {
@@ -866,7 +859,7 @@ function importPreview(text) {
     '<div id="mrImpK"></div><p class="mrerr" id="mrImpE" role="alert"></p><div class="mrbt"><button type="submit" class="btn">Add to my week</button><button type="button" class="btn o" data-a="impback">Go back</button></div></form>');
   importSum(R); $("mrDlgT").tabIndex = -1; $("mrDlgT").focus({preventScroll: true});
 }
-function importErr(x) { if (!x.plain) { try { console.error(x); } catch (e) {} } importDlg(imp.text, x.plain || "Something went wrong reading that week. Nothing was changed."); }
+function importErr(x) { if (!x.plain) { try { console.error(x); } catch (e) {} } easyDlg(null, imp.text, x.plain || "Something went wrong reading that week. Nothing was changed."); }
 function importSum(R) {
   var k = imp.full ? R.over : R.kept;
   $("mrImpW").innerHTML = !R.n ? '<p class="mrnote">Everything in this plan is already on your week.</p>' : k.length ? '<p class="mrnote"><b>' + (imp.full ? "These will be replaced:" : "We\u2019ll keep what you already have for:") + "</b> " + esc(k.join(", ")) + ".</p>" : "";
@@ -886,7 +879,7 @@ function importAdd() {
   edit("Your week of " + range(parse(P.to), 1) + " is ready", function (d) { applyWeek(d, P, o); MON = parse(P.to); lastMeal = null; });
   var now = L();
   if (now.wkOf !== P.to || JSON.stringify(now.week) !== want || (b4 !== null && localGet() === b4)) { // the browser refused to save, so show what is really there
-    MON = parse(now.wkOf); saved = true; draw(); importDlg(o.text, "This device is out of room, so nothing was added. Remove a recipe photo or two, then try again."); return;
+    MON = parse(now.wkOf); saved = true; draw(); easyDlg(null, o.text, "This device is out of room, so nothing was added. Remove a recipe photo or two, then try again."); return;
   }
   go("week");
 }
@@ -926,13 +919,156 @@ function weekOut(d, pray) { // the week on screen, in the same format
   if (ex.length) o.shopping = ex.map(function (t) { var c = obj(s.sec)[t]; return {item: t, section: SECT.indexOf(c) >= 0 ? c : "other"}; });
   return o;
 }
-function copyForClaude() {
-  var t = "This is my week from My Rhythm. Help me plan next week and reply in this same JSON format.\n\n" + JSON.stringify(weekOut(L(), $("mrCpP").checked), null, 2);
-  var no = function () {
-    showDlg("Copy for Claude", range(MON, 1), '<p>This browser didn\u2019t let us copy for you. Select everything in the box, copy it, and paste it into a chat with Claude.</p><label class="f">Your week<textarea id="mrCpT" rows="10" readonly spellcheck="false"></textarea></label><div class="mrbt"><button type="button" class="btn o" data-a="cpsel">Select everything</button></div>');
-    $("mrCpT").value = t; A.cpsel();
-  };
-  try { navigator.clipboard.writeText(t).then(function () { say("Copied. Now paste it into a chat with Claude."); }, no); } catch (e) { no(); }
+/* ---------- Import a recipe or a workout ---------- */
+// People paste ordinary words from a website, an email or their notes. We sort them into a form they can
+// fix, they choose the days, and one edit() saves it, so Undo puts everything back.
+var QTY = /^(\d|[\u00bc-\u00be\u2150-\u215e]|(a|an|one|two|three|four|half)\s+(a\s+)?(cup|can|tsp|teaspoon|tbsp|tablespoon|pinch|dash|lb|pound|oz|ounce|clove|stick|package|handful|bunch|jar|bag)\b|(pinch|dash|handful)\b|salt\b)/i;
+var HI = /^(ingredients?|you['\u2019]?ll need|what you['\u2019]?ll need)\b/i, HS = /^(instructions?|directions?|method|steps|preparation|how to make( it)?)\b/i, HX = /^(notes?|nutrition( facts| information)?|tips?|recipe notes|equipment|video)$/i;
+var META = /^(serves|servings?|yields?|makes|total time|cook time|cooking time|prep time|preparation time|time|prep|cook|total)\b\s*:?\s*(.*)$/i;
+function tidy(t) { return String(t).replace(/\r\n?/g, "\n").replace(CNTL, "").replace(/\*\*|__/g, "").replace(/\u00a0/g, " "); }
+function unbullet(l) { return l.replace(/^[\s\-\u2013\u2022\u00b7\u25aa\u25cf\u25a2\u2610\u2611*]+(?=\S)/, "").trim(); }
+function unhash(l) { return l.replace(/^#+\s*/, "").trim(); }
+function headOf(l, re) { var h = unhash(l), m = re.exec(h); if (!m) return null; var r = h.slice(m[0].length); return !r.trim() || /^\s*(\(|:)/.test(r) ? r.replace(/^\s*(\([^)]*\))?\s*:?\s*/, "") : null; }
+function metaOf(o, l) {
+  var m = META.exec(unbullet(unhash(l))); if (!m || !/\d/.test(m[2]) || l.length > 60) return false;
+  if (/^(serv|yield|make)/i.test(m[1])) o.sv = o.sv || (/^\d+(\s*[-\u2013]\s*\d+)?$/.test(m[2]) ? m[2] + " servings" : m[2]).slice(0, 30); else if (!o.tm || /^total/i.test(m[1])) o.tm = m[2].slice(0, 30); return true;
+}
+function parseRecipes(text) {
+  var L0 = tidy(text).split("\n").map(function (x) { return x.trim(); }), at = [], out = [];
+  L0.forEach(function (l, i) { if (headOf(l, HI) !== null) at.push(i); });
+  if (at.length < 2) return [oneRecipe(L0)];
+  var cut = [0]; at.slice(1).forEach(function (i, n) { // the next recipe starts at the name just above its ingredients
+    var j = i - 1, o = {}; while (j > at[n] && (!L0[j] || metaOf(o, L0[j]))) j--; cut.push(j > at[n] ? j : i);
+  });
+  cut.forEach(function (c, n) { out.push(oneRecipe(L0.slice(c, cut[n + 1]))); });
+  return out.slice(0, 20);
+}
+function oneRecipe(ls) {
+  var o = {t: "", sv: "", tm: "", i: [], s: []}, mode = "", any = ls.some(function (l) { return headOf(l, HI) !== null || headOf(l, HS) !== null; });
+  ls.forEach(function (l) {
+    if (!l || /^[-=_*\s]+$/.test(l)) return; var r;
+    if ((r = headOf(l, HI)) !== null) { mode = "i"; if (r) r.split(/[;,]\s*(?=[\d\u00bc-\u00be\u2150-\u215e])/).forEach(function (x) { o.i.push(x.trim()); }); return; }
+    if ((r = headOf(l, HS)) !== null) { mode = "s"; if (r) o.s.push(r); return; }
+    var h = unhash(l); if (HX.test(h.replace(/:$/, ""))) { mode = "x"; return; }
+    if (mode !== "s" && metaOf(o, l)) return;
+    if (mode === "x" || /^step \d+:?$/i.test(h)) return;
+    if (mode === "i") { l = unbullet(l); if (l && !/:$/.test(l)) o.i.push(l); return; }
+    if (mode === "s") { l = unbullet(l).replace(/^(step )?\d+[.):]\s+/i, ""); if (l) o.s.push(l); return; }
+    if (!o.t) { o.t = unbullet(h).replace(/^(recipe|title)\s*:\s*/i, "").replace(/:$/, ""); return; }
+    if (any) return; // words between the name and the ingredients
+    if (/^(step )?\d+[.)]\s+[A-Za-z]/i.test(l)) o.s.push(l.replace(/^(step )?\d+[.)]\s+/i, "")); else { l = unbullet(l); if (QTY.test(l) && l.length < 90) o.i.push(l); else if (o.i.length || l.length > 40) o.s.push(l); else o.i.push(l); }
+  });
+  if (!any && QTY.test(o.t)) { o.i.unshift(o.t); o.t = ""; }
+  o.t = o.t.slice(0, 80).trim(); return o;
+}
+var DN = "mon(?:day)?|tue(?:s(?:day)?)?|wed(?:s|nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?";
+var DHEAD = new RegExp("^((?:" + DN + ")(?:\\s*(?:,|/|&|\\+|and|,\\s*and)\\s*(?:" + DN + "))*)s?\\b\\.?\\s*(?:[:\\-\\u2013\\u2014|(]\\s*(.*?)\\)?)?$", "i"), NHEAD = /^((?:day|workout|session)\s*(?:\d+|[a-g]))\b\s*(?:[:\-\u2013\u2014|(]\s*(.*?)\)?)?$/i;
+var SUB = /^(warm|cool|main|super|circuit|finish|note|abs?\b|core|cardio|stretch|rest\b|round|block|part|set|week|equipment|optional|accessor)/i, DOSE = /\d\s*(?:x|\u00d7|sets?\b|reps?\b|min|sec|miles?\b|lbs?\b)/i;
+function daysIn(s) { return DAYS.filter(function (x) { return new RegExp("(^|[^a-z])" + x.slice(0, 3), "i").test(s); }); }
+function parseWorkouts(text) {
+  var ls = tidy(text).split("\n").map(function (x) { return unbullet(x.replace(/\s*[\t|]+\s*/g, ", ").replace(/^[,\s]+|[,\s]+$/g, "")); }), raw = tidy(text).split("\n"), out = [], cur = null, top = "";
+  ls = ls.map(function (l, i) { return /^[-=_:,\s]*$/.test(l) ? "" : {l: unhash(l), h: /^\s*#/.test(raw[i])}; }).filter(Boolean);
+  var D1 = ls.some(function (x) { return DHEAD.test(x.l); }), N1 = ls.some(function (x) { return NHEAD.test(x.l); }), H1 = ls.filter(function (x) { return x.h; }).length > 1, C1 = ls.some(function (x, i) { return /:$/.test(x.l) && !SUB.test(x.l) && !DOSE.test(x.l); });
+  function add(t, days, rest) { cur = {t: (t || "").slice(0, 60).trim(), ex: rest ? [rest] : [], days: days || [], n: !days}; out.push(cur); }
+  ls.forEach(function (x) {
+    var l = x.l, m, r;
+    if (D1 && (m = DHEAD.exec(l))) { r = (m[2] || "").trim(); if (DOSE.test(r)) add("", daysIn(m[1]), r); else add(r, daysIn(m[1])); return; }
+    if (!D1 && N1 && (m = NHEAD.exec(l))) { r = (m[2] || "").trim(); if (DOSE.test(r) && /,|x/i.test(r)) add(m[1], null, r); else add(r ? m[1] + ": " + r : m[1]); return; }
+    if (!D1 && !N1 && H1 && x.h) { add(l.replace(/:$/, "")); return; }
+    if (!D1 && !N1 && !H1 && C1 && /:$/.test(l) && !SUB.test(l) && !DOSE.test(l)) { add(l.replace(/:$/, "")); return; }
+    if (!cur) { if (!top && !DOSE.test(l) && l.length <= 60) { top = l.replace(/:$/, ""); return; } if (D1 || N1 || H1 || C1) return; add(top); }
+    l = l.replace(/^\d+[.)]\s+/, ""); if (l) cur.ex.push(l);
+  });
+  if (!out.length) add(top);
+  out = out.slice(0, 14); var open = out.filter(function (w) { return w.n && !/^rest\b/i.test(w.t); });
+  out.forEach(function (w) { if (!w.t) w.t = /^rest\b/i.test(w.ex[0] || "") && w.ex.length === 1 ? "Rest" : top && out.length === 1 ? top : w.ex.length ? "My workout" : "Workout"; });
+  // Two different workouts can't share a name, or their days would look the same.
+  var seen = {}; out.forEach(function (w) { var k = low(w.t); if (k !== "rest" && seen[k] && !sameList(seen[k].ex, w.ex)) w.t = (w.t.slice(0, 46) + " " + (w.days[0] || out.indexOf(w) + 1)).trim(); seen[low(w.t)] = w; });
+  var plan = [[], [0], [0, 3], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]][open.length] || [];
+  if (open.length > 1) open.forEach(function (w, i) { if (plan[i] !== undefined) { w.days = [DAYS[plan[i]]]; w.guess = 1; } });
+  return out;
+}
+
+var ez = null;
+function easyDlg(kind, text, msg) {
+  ez = {kind: kind || (ez && ez.kind) || "r", text: text || ""}; var r = function (v, t, n) { return '<label class="ck"><input type="radio" name="kind" value="' + v + '"' + (ez.kind === v ? " checked" : "") + "> <span>" + t + "<small>" + n + "</small></span></label>"; };
+  showDlg("Import a recipe or workout", "", '<p>Copy it from a website, an email or your notes, and paste it here. You can fix anything and choose your days next.</p><form data-form="ez"><fieldset><legend>What are you adding?</legend>' + r("r", "A recipe", "One recipe, or a few at a time") + r("w", "A workout routine", "One workout, or a whole week of them") + '</fieldset><label class="f">Paste it here<textarea name="v" id="mrImpT" rows="8" aria-describedby="mrImpE"></textarea></label><p class="mrerr" id="mrImpE" role="alert"></p><p class="note" id="mrImpS" role="status"></p>' +
+    '<div class="mrbt"><button type="submit" class="btn">Next</button><button type="button" class="btn o" data-a="impfile">Open a file</button></div><input type="file" id="mrImpF" accept=".txt,.json,text/plain,application/json" aria-label="Open a text file" tabindex="-1" hidden></form>' +
+    '<p class="note">Have a PDF or Word document? Open it, copy the words, and paste them here. Everything stays on this device.</p>');
+  hint(); $("mrImpT").value = ez.text; if (msg) { $("mrImpE").textContent = msg; $("mrImpT").focus({preventScroll: true}); } else if (!("ontouchstart" in window)) $("mrImpT").focus({preventScroll: true});
+}
+function hint() { var t = $("mrImpT"); if (t) t.placeholder = ez.kind === "r" ? "For example:\n\nGrandma\u2019s Chili\nServes 6\n\nIngredients\n1 lb ground beef\n2 cans beans\n\nDirections\nBrown the beef\u2026" : "For example:\n\nMonday: Legs\nSquats 3 x 10\nLunges 3 x 12\n\nWednesday: Push\nBench press 3 x 8"; }
+function easyNext(text) {
+  ez.text = text;
+  if (!text.trim()) { $("mrImpE").textContent = "Paste your " + (ez.kind === "r" ? "recipe" : "workout") + " in the box first, or open a file."; $("mrImpT").focus(); return; }
+  if (bytes(text) > IMAX) { $("mrImpE").textContent = "That is too long to import. Try one recipe or one week of workouts at a time."; return; }
+  if (/"?format"?\s*:\s*"my-rhythm-week"/.test(text)) { importPreview(text); return; } // a saved week file
+  ez.list = ez.kind === "r" ? parseRecipes(text) : parseWorkouts(text); ez.to = L().wkOf; easyCheck();
+}
+function easyCheck() {
+  var R0 = ez.kind === "r", n = ez.list.length, a = iso(monOf(T)), b = iso(plus(monOf(T), 7)), W = [[a, "This week"], [b, "Next week"]], g = 0;
+  if (ez.to !== a && ez.to !== b) W.push([ez.to, "The week I\u2019m on"]);
+  var fld = function (k, i, label, v, max, small) { return '<label class="f">' + label + (small ? " <small>" + small + "</small>" : "") + '<input type="text" name="' + k + i + '" maxlength="' + max + '" value="' + esc(v) + '"></label>'; };
+  var area = function (k, i, label, v, rows, small) { return '<label class="f">' + label + " <small>" + small + '</small><textarea name="' + k + i + '" rows="' + Math.min(10, Math.max(rows, v.length + 1)) + '">' + esc(v.join("\n")) + "</textarea></label>"; };
+  showDlg("Check it and choose days", "", '<form data-form="ezadd">' + (n > 1 ? "<p>We found <b>" + n + (R0 ? " recipes" : " workouts") + "</b>. Fix anything that isn\u2019t right.</p>" : "<p>Fix anything that isn\u2019t right.</p>") +
+    '<label class="f">Which week?<select name="wk">' + W.map(function (w) { return '<option value="' + w[0] + '"' + (w[0] === ez.to ? " selected" : "") + ">" + w[1] + ", " + range(parse(w[0])) + "</option>"; }).join("") + "</select></label>" +
+    ez.list.map(function (o, i) {
+      if (o.guess) g = 1;
+      return '<section class="impd ezc" data-i="' + i + '"><h4>' + (R0 ? "Recipe" : "Workout") + (n > 1 ? " " + (i + 1) + " of " + n : "") + "</h4>" +
+        (R0 ? fld("t", i, "Name", o.t, 80) + area("i", i, "Ingredients", o.i, 4, "One on each line. These go on your shopping list.") + area("s", i, "Steps", o.s, 3, "One on each line") + '<div class="mr2">' + fld("sv", i, "Servings", o.sv, 30, "Optional") + fld("tm", i, "Time", o.tm, 30, "Optional") + '</div><label class="f">Which meal?<select name="f' + i + '"><option value="b">Breakfast</option><option value="l">Lunch</option><option value="d" selected>Dinner</option></select></label>'
+          : fld("t", i, "Name", o.t, 60) + area("x", i, "Exercises", o.ex, 3, "One on each line")) +
+        '<fieldset class="dy"><legend>Which days?</legend>' + DAYS.map(function (x) { return '<label><input type="checkbox" name="dy' + i + '" value="' + x + '" aria-label="' + x + '"' + (list(o.days).indexOf(x) >= 0 ? " checked" : "") + "> " + x.slice(0, 3) + "</label>"; }).join("") + '</fieldset><p class="note ezh" role="status"></p>' + (n > 1 ? '<label class="ck"><input type="checkbox" name="no' + i + '"> <span>Leave this one out</span></label>' : "") + "</section>";
+    }).join("") + (g ? '<p class="note">We picked days for you. Change them to fit your week.</p>' : "") + '<p class="mrerr" id="mrImpE" role="alert"></p><div class="mrbt"><button type="submit" class="btn">Add to my week</button><button type="button" class="btn o" data-a="ezback">Go back</button></div></form>');
+  closeName("Cancel"); if (!R0) easyFree(); easyHints(); $("mrDlgT").tabIndex = -1; $("mrDlgT").focus({preventScroll: true});
+}
+function ezForm() { return $("mrDlgB").querySelector("[data-form=ezadd]"); }
+function ezWeek(to) { var d = L(); return obj(d.wkOf === to ? d.week : obj(obj(d.weeks)[to]).week); }
+function easyFree() { // never suggest a day that is already taken; only tick it if they named it
+  var f = ezForm(), w = ezWeek(f.elements.wk.value); ez.list.forEach(function (o, i) { if (o.guess && obj(w[o.days[0]]).m) f.querySelector('[name="dy' + i + '"][value="' + o.days[0] + '"]').checked = false; });
+}
+function ticked(f, i) { return [].filter.call(f.querySelectorAll('[name="dy' + i + '"]'), function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+function easyHints() {
+  var f = ezForm(), w = ezWeek(f.elements.wk.value);
+  ez.list.forEach(function (o, i) {
+    var k = ez.kind === "r" ? f.elements["f" + i].value : "m", nm = f.elements["t" + i].value, c = ticked(f, i).filter(function (x) { var v = obj(w[x])[k]; return v && low(mealName(v)) !== low(nm); });
+    f.querySelector('.ezc[data-i="' + i + '"] .ezh').textContent = c.length ? "This will replace " + c.map(function (x) { return mealName(obj(w[x])[k]) + " on " + x; }).join(", ") + "." : "";
+  });
+}
+function easyAdd(f) {
+  var R0 = ez.kind === "r", P = {to: f.elements.wk.value, days: {}, recipes: [], shopping: null, notes: []}, bad = null, seen = {}, nDays = 0, names = [], meals = [];
+  function err(m, el) { if (!bad) bad = [m, el]; }
+  ez.list.forEach(function (o, i) {
+    var E = f.elements; if (E["no" + i] && E["no" + i].checked) return;
+    var t = E["t" + i].value.replace(CNTL, "").replace(/\s+/g, " ").trim().replace(/^([A-Za-z]{1,3}\d+) \u00b7 /, "$1 - "), ds = ticked(f, i), k = R0 ? E["f" + i].value : "m", of = ez.list.length > 1 ? " for number " + (i + 1) : "";
+    if (!t) return err("Add a name" + of + ".", E["t" + i]);
+    if (R0) {
+      var g = lines(E["i" + i].value.replace(CNTL, "")).map(unbullet).filter(Boolean), s = bare(lines(E["s" + i].value.replace(CNTL, "")));
+      if (!g.length && !s.length) return err("Add the ingredients or the steps" + of + ".", E["i" + i]);
+      if (names.indexOf(low(t)) >= 0) return err("Two recipes have the same name. Change one of them.", E["t" + i]);
+      P.recipes.push({t: t, i: g, s: s, sv: E["sv" + i].value.trim(), tm: E["tm" + i].value.trim(), m: [k]}); meals.push([t, k]);
+    } else if (!ds.length) return err("Choose at least one day for " + t + ".", f.querySelector('[name="dy' + i + '"]'));
+    names.push(low(t));
+    ds.forEach(function (x) {
+      if (seen[x + k]) return err(x + (R0 ? " " + LAB[k].toLowerCase() + " has two recipes" : " has two workouts") + ". Choose a different day for one of them.", f.querySelector('[name="dy' + i + '"][value="' + x + '"]'));
+      seen[x + k] = 1; nDays++; var q = P.days[x] = P.days[x] || {}; q[k] = t; if (!R0) q.ex = few(E["x" + i].value.replace(CNTL, ""), 120);
+    });
+  });
+  if (!bad && !names.length) bad = ["There is nothing to add. Keep at least one.", f.querySelector('[name^="no"]')];
+  if (bad) { $("mrImpE").textContent = bad[0]; if (bad[1]) bad[1].focus(); return; }
+  // A recipe they already have, word for word, is used again instead of saved twice.
+  P.recipes.forEach(function (r) { var same = myList(L()).filter(function (x) { return low(x.t) === low(r.t) && sameRec(r, x); })[0]; if (same) { delete r.sv; delete r.tm; delete r.m; } });
+  var R, run = function (d) { var z = applyWeek(d, P, {full: true}); meals.forEach(function (x) { var r = d.my.filter(function (y) { return low(y.t) === low(x[0]); })[0]; if (r && list(r.m).indexOf(x[1]) < 0) { d.my[d.my.indexOf(r)] = Object.assign({}, r, {m: list(r.m).concat([x[1]])}); z.n++; } }); return z; };
+  try { R = run(JSON.parse(JSON.stringify(L()))); } catch (x) { try { console.error(x); } catch (y) {} $("mrImpE").textContent = "Something went wrong, so nothing was added. Please try again."; return; }
+  var b4 = localGet(), keep = ez, what = names.length === 1 ? (R0 ? P.recipes[0].t : f.elements["t" + ez.list.map(function (o, i) { return i; }).filter(function (i) { return !(f.elements["no" + i] && f.elements["no" + i].checked); })[0]].value.trim()) : names.length + (R0 ? " recipes" : " workouts");
+  if (!R.n) { $("mrImpE").textContent = "This is already on your week."; return; }
+  closeDlg(); ez = null;
+  edit(what + (nDays ? (names.length === 1 ? " is" : " are") + " on your week" : " saved to My recipes") + (R.clash.length ? ". You already had " + R.clash[0].t + ", so we kept both" : ""), function (d) { run(d); MON = parse(P.to); lastMeal = null; });
+  if (b4 !== null && localGet() === b4) { MON = parse(L().wkOf); saved = true; draw(); easyDlg(keep.kind, keep.text, "This device is out of room, so nothing was added. Remove a recipe photo or two, then try again."); return; }
+  go(nDays ? "week" : "recipes");
+}
+function saveWeekFile() { // for moving a week to another device; people never need to read what is inside
+  var b = new Blob([JSON.stringify(weekOut(L(), $("mrCpP").checked), null, 1)], {type: "application/json"}), a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = "My Rhythm week of " + iso(MON) + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); say("Your week file is ready");
 }
 
 /* ---------- Saved resources ---------- */
@@ -1050,11 +1186,11 @@ var A = {
   gexit: function () { setGuide(-1); go("home"); },
   gback: function () { if (gd <= 0) A.gexit(); else go(STEPS[gd - 1]); },
   gnext: function () { if (gd >= 4) { var d = L(); d.guided = 1; S(d); setGuide(-1); go("week"); } else go(STEPS[gd + 1]); },
-  "import": function () { importDlg(); },
+  "import": function (b) { easyDlg(b.dataset.v || "r"); },
+  ezback: function () { easyDlg(ez.kind, ez.text); },
+  weekfile: saveWeekFile,
   impfile: function () { $("mrImpF").click(); },
-  impback: function () { importDlg(imp && imp.text); },
-  cpclaude: copyForClaude,
-  cpsel: function () { var t = $("mrCpT"); t.focus(); t.select(); try { t.setSelectionRange(0, t.value.length); } catch (e) {} },
+  impback: function () { easyDlg(null, imp && imp.text); },
   review: function (b) { if (b.dataset.f && window.RHYP) window.RHYP.pick(b.dataset.f); go("review"); }
 };
 function usePlan(i, over) {
@@ -1077,6 +1213,8 @@ document.addEventListener("change", function (e) {
   if (id === "mrOldSel" || id === "mrNextSel") { if (v) goWeek(v); }
   else if (id === "mrImpF") importFile(t.files[0]);
   else if (importChange(t)) return;
+  else if (t.name === "kind" && ez) { ez.kind = t.value; hint(); }
+  else if (ez && ezForm() && ezForm().contains(t)) easyHints();
   else if (id === "mrRpwI") edit("Saved", function (d) { d.rpw = v.trim(); });
   else if (id === "wpBook") {
     if (v === "+") { $("mrBkOwn").hidden = false; $("mrBkOwn").querySelector("input").focus(); return; }
@@ -1105,7 +1243,8 @@ document.addEventListener("submit", function (e) {
   if (k === "own") { if (v) setMeal([x], dlg.k, v); }
   else if (k === "ownmove") { if (v) edit(v + " saved for " + x, function (d) { dayOf(d, x).m = v; }); }
   else if (k === "mymove") { if (v) { mvSel = v; edit(prettyList(moveNew) + ": " + v, function (d) { moveNew.forEach(function (y) { dayOf(d, y).m = v; }); }); f.reset(); } }
-  else if (k === "imp") importPreview(f.elements.v.value);
+  else if (k === "ez") easyNext(f.elements.v.value);
+  else if (k === "ezadd") easyAdd(f);
   else if (k === "impadd") importAdd();
   else if (k === "dex") { var xs = few(f.elements.v.value, 120); edit(xs.length ? "Exercises saved for " + x : "Exercises taken off " + x, function (d) { setExs(dayOf(d, x), xs); }); }
   else if (k === "dsnack") {
