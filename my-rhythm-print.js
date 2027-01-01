@@ -126,7 +126,7 @@ function LI(n, t) { return {h: '<div class="li"><b>' + n + "</b><span>" + t + "<
 function paras(t) { var a = []; String(t).split(/\n+/).forEach(function (x) { x = x.trim(); while (x.length > 420) { var i = x.lastIndexOf(" ", 420); if (i < 1) i = 420; a.push(x.slice(0, i)); x = x.slice(i).trim(); } if (x) a.push(x); }); return a.map(function (x) { return {h: "<p>" + esc(x) + "</p>"}; }); }
 function mealTable(W) {
   return [H2("Meals this week")].concat([{h: '<table><tr><th class="th0">Day</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th></tr></table>', k: 1}], W.filter(function (x) { return x.b || x.l || x.d || x.snack.length; }).map(function (x) {
-    return {h: '<table><tr><th class="th0">' + x.day + "</th><td>" + esc(x.b) + "</td><td>" + esc(x.l) + "</td><td>" + esc(x.d) + (x.snack.length ? '<p class="sm">Also: ' + x.snack.map(function (s) { return esc(s.t); }).join(", ") + "</p>" : "") + "</td></tr></table>"};
+    return {h: '<table><tr><th class="th0">' + x.day + "</th><td>" + esc(x.b) + "</td><td>" + esc(x.l) + "</td><td>" + esc(x.d) + (x.snack.length ? '<p class="sm"><b>Snacks and sides:</b> ' + x.snack.map(function (s) { return esc(s.t); }).join(", ") + "</p>" : "") + "</td></tr></table>"};
   }));
 }
 function shopping(f, d) {
@@ -157,10 +157,13 @@ function workouts(f, d, W) {
   f.add([H2("Movement and rest", "Go at your pace. Stop any activity that causes pain, dizziness or shortness of breath.")]);
   var b = [];
   V.forEach(function (v) {
-    var w = obj(obj(d.wbd)[v]), n = (list(w.list).length ? w.list : String(obj(d.wbx)[v] || "").split(" + ")[0].split(", ").map(function (x) { return {n: x, s: ""}; })).filter(function (x) { return R.DATA.EX[x.n]; }), detail = obj(d.wbx)[v];
-    b.push({h: "<h3>" + esc(v) + "<small>" + R.shortDays(R.daysWith(d, function (y) { return y.m === v; })) + "</small></h3>" + (n.length ? "<p>" + (w.sum ? "<b>" + esc(w.sum) + "</b><br>" : "") + "<b>Warm up, 5 min:</b> March or walk in place, arm circles, 10 easy squats.</p>" : "<p>" + esc(detail || R.mvInfo(d, v)[1]) + "</p>"), k: n.length > 0});
+    var w = obj(obj(d.wbd)[v]), n = (list(w.list).length ? w.list : String(obj(d.wbx)[v] || "").split(" + ")[0].split(", ").map(function (x) { return {n: x, s: ""}; })).filter(function (x) { return R.DATA.EX[x.n]; }), detail = obj(d.wbx)[v], ex = [];
+    W.forEach(function (x) { if (x.m !== v || !x.ex.length) return; var k = x.ex.join("\n"), g = ex.filter(function (y) { return y.k === k; })[0]; if (g) g.d.push(x.day); else ex.push({k: k, d: [x.day], a: x.ex}); });
+    var all = R.daysWith(d, function (y) { return y.m === v; }).length, info = esc(detail || (ex.length && R.mvInfo(d, v) === R.INFO.other ? "" : R.mvInfo(d, v)[1]));
+    b.push({h: "<h3>" + esc(v) + "<small>" + R.shortDays(R.daysWith(d, function (y) { return y.m === v; })) + "</small></h3>" + (n.length ? "<p>" + (w.sum ? "<b>" + esc(w.sum) + "</b><br>" : "") + "<b>Warm up, 5 min:</b> March or walk in place, arm circles, 10 easy squats.</p>" : info ? "<p>" + info + "</p>" : ""), k: n.length > 0 || ex.length > 0});
     n.forEach(function (x, i) { b.push(LI(i + 1, "<b>" + esc(x.n) + "</b>" + (x.s ? " \u00b7 " + esc(x.s) : "") + "<br>" + (R.DATA.EQ[x.n] ? esc(R.DATA.EQ[x.n]) + ". " : "") + esc(R.DATA.EX[x.n][0]))); });
     if (n.length) b.push({h: "<p>" + (/ \+ /.test(detail || "") ? "<b>Cardio finish:</b> " + esc(detail.split(" + ").pop()) + "<br>" : "") + "<b>Cool down, 5 min:</b> Easy walk, then gentle stretches for hips, legs, chest and back.</p>" + (w.sum ? "" : '<p class="sm">Your sets and reps are in Create My Workout. Save the plan again there to print them here.</p>')});
+    ex.forEach(function (g) { if (ex.length > 1 || g.d.length < all) b.push({h: "<h4>" + R.shortDays(g.d) + "</h4>", k: 1}); g.a.forEach(function (x, i) { b.push(LI(i + 1, esc(x))); }); });
   });
   f.add(b, 2);
 }

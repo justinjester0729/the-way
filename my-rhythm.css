@@ -11,7 +11,7 @@
 .mrbt{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
 #plan .lk,#mrDlg .lk{border:0;background:none;color:#15211F;font:700 15px "Hanken Grotesk",system-ui,sans-serif;text-decoration:underline;text-underline-offset:.15em;min-height:44px;min-width:44px;padding:0 4px;cursor:pointer}
 #plan label.f,#mrDlg label.f{display:block;font:700 16px/1.35 "Hanken Grotesk",system-ui,sans-serif;color:#15211F;margin:0 0 14px}label.f small{display:block;font-weight:400;font-size:14.5px;color:#4A524F}
-#plan input[type=text],#plan input[type=search],#plan input[type=number],#plan select,#plan textarea,#mrDlg input[type=text],#mrDlg input[type=search],#mrDlg select{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:5px;padding:10px 12px;border:1.5px solid #7C827E;border-radius:8px;background:#fff;color:#15211F;-webkit-text-fill-color:#15211F;font:400 16px/1.4 "Hanken Grotesk",system-ui,sans-serif}
+#plan input[type=text],#plan input[type=search],#plan input[type=number],#plan select,#plan textarea,#mrDlg input[type=text],#mrDlg input[type=search],#mrDlg textarea,#mrDlg select{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:5px;padding:10px 12px;border:1.5px solid #7C827E;border-radius:8px;background:#fff;color:#15211F;-webkit-text-fill-color:#15211F;font:400 16px/1.4 "Hanken Grotesk",system-ui,sans-serif}
 #plan input::placeholder,#mrDlg input::placeholder{color:#6B726E;-webkit-text-fill-color:#6B726E;opacity:1}
 #plan input[type=checkbox],#plan input[type=radio],#mrDlg input[type=checkbox],#mrDlg input[type=radio]{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#1B7557}
 #plan label.ck,#mrDlg label.ck{display:flex;flex-direction:row;gap:12px;align-items:flex-start;min-height:44px;padding:8px 0;font:500 16px/1.4 "Hanken Grotesk",system-ui,sans-serif;color:#15211F;cursor:pointer}label.ck small{display:block;color:#4A524F;font-size:14.5px}
@@ -120,3 +120,12 @@ details.ck{background:#fff;border:1px solid #D9D1C0;border-radius:8px;padding:0 
 @page rhyland{size:11in 8.5in;margin:0;padding:0;border:0;background:#fff}
 @page rhyport{size:8.5in 11in;margin:0;padding:0;border:0;background:#fff}
 @media print{html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#mrPrintHost){display:none!important}#mrPrintHost{display:block!important}#mrPrintHost>.pp{break-after:page;break-inside:avoid;overflow:hidden}#mrPrintHost>.pp:last-child{break-after:auto}#mrPrintHost>.pp.land{page:rhyland;width:11in;height:8.49in}#mrPrintHost>.pp.port{page:rhyport;width:8.5in;height:10.99in}}
+
+/* Import a week, snacks and exercises */
+#mrDlg label.ck small,#mrDlg label.f small{display:block;font-weight:400;font-size:14.5px;line-height:1.4;color:#4A524F}
+#mrDlg .mrbt{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}#mrDlgT:focus{outline:none}#mrDlg fieldset{margin:0 0 16px}
+#mrDlg a{color:#15211F;font-weight:700}#mrImpT,#mrCpT{font-size:16px!important}
+.impd{background:#fff;border:1px solid #D9D1C0;border-radius:10px;padding:10px 14px;margin:0 0 8px}.impd h4{margin:0 0 4px;font:600 19px/1.2 Newsreader,Georgia,serif;color:#15211F}.impd h4 small{font:600 14px "Hanken Grotesk",system-ui,sans-serif;color:#4A524F}
+.impd ul,.impk ul{margin:0;padding:0 0 0 2px;list-style:none}.impd li,.impk li,.impn,.impt{overflow-wrap:anywhere}.impt{white-space:pre-wrap}.impn{margin-top:14px!important}.impk ul{list-style:disc;padding-left:20px}
+.mrsn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:6px 0 0;font-size:15px;color:#4A524F}#plan .mrsn button{border:0;background:none;color:#4A524F;font:600 15px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 2px;text-decoration:underline;text-decoration-color:#B9B09D;text-underline-offset:.2em;cursor:pointer}
+#mrOld label+label{margin-top:8px}
